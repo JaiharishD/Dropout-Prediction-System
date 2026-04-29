@@ -1,0 +1,7 @@
+student_id,fee_status
+S101,paid
+S102,pending
+S103,pending
+S104,overdue
+S105,paid
+S106,overdue

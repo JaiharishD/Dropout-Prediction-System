@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Dropout Prediction Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1>AI-Based Dropout Prediction System</h1>
+    <button id="trainBtn" class="btn btn-primary">Train Model</button>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Data Ingestion Layer (Demo Upload)</h2>
+      <p class="muted">
+        Upload three CSV files: attendance, marks, and fees. The backend will clean, merge, and generate predictions.
+      </p>
+      <form id="uploadForm">
+        <div class="upload-grid">
+          <label class="upload-card">
+            <span>Attendance CSV</span>
+            <small>Required: student_id, attendance</small>
+            <input type="file" id="attendanceFile" accept=".csv" required>
+          </label>
+          <label class="upload-card">
+            <span>Marks CSV</span>
+            <small>Required: student_id, marks</small>
+            <input type="file" id="marksFile" accept=".csv" required>
+          </label>
+          <label class="upload-card">
+            <span>Fees CSV</span>
+            <small>Required: student_id, fee_status</small>
+            <input type="file" id="feesFile" accept=".csv" required>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-success">Upload, Clean & Merge</button>
+      </form>
+      <div id="uploadStatus" class="result hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>Student Risk Prediction</h2>
+      <form id="predictionForm" class="form-grid">
+        <label>
+          Attendance (%)
+          <input type="number" id="attendance" min="0" max="100" step="0.1" required>
+        </label>
+        <label>
+          Marks (%)
+          <input type="number" id="marks" min="0" max="100" step="0.1" required>
+        </label>
+        <label>
+          Fee Status
+          <select id="feeStatus" required>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-success">Predict Risk</button>
+      </form>
+
+      <div id="predictionResult" class="result hidden"></div>
+      <div id="riskAlert" class="alert hidden"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Risk Distribution</h2>
+        <div id="riskGraph"></div>
+      </div>
+
+      <div class="card">
+        <h2>Legend</h2>
+        <ul class="legend">
+          <li><span class="dot low"></span> Low Risk (Green)</li>
+          <li><span class="dot medium"></span> Medium Risk (Yellow)</li>
+          <li><span class="dot high"></span> High Risk (Red)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Students Table</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Attendance</th>
+              <th>Marks</th>
+              <th>Fee Status</th>
+              <th>Risk Level</th>
+              <th>Probability</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
