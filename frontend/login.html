@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Student Retention Command Center</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-left">
+      <h1>Student Retention Command Center</h1>
+      <p>AI-powered risk detection and intervention tracking for mentors, counsellors, and admins.</p>
+      <ul>
+        <li>Unified student risk monitoring</li>
+        <li>Mentor assignment and counselling workflows</li>
+        <li>SMS alerting and intervention audit logs</li>
+      </ul>
+    </section>
+    <section class="login-card modern">
+      <div class="login-head">
+        <h2>Sign In</h2>
+        <p class="muted">Access your workspace securely.</p>
+      </div>
+      <form id="loginForm" class="stack">
+        <label>Email
+          <input id="email" type="email" placeholder="you@institution.edu" required>
+        </label>
+        <label>Password
+          <input id="password" type="password" placeholder="Enter password" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Continue</button>
+      </form>
+      <div class="message hidden" id="loginStatus"></div>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("loginForm");
+    const statusBox = document.getElementById("loginStatus");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.classList.add("hidden");
+      statusBox.textContent = "";
+      const payload = {
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+      };
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : null;
+        if (!data.success) throw new Error(data.message || "Login failed.");
+        window.location.href = "/app/overview";
+      } catch (error) {
+        statusBox.classList.remove("hidden");
+        statusBox.textContent = error.message;
+      }
+    });
+  </script>
+</body>
+</html>

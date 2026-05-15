@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Retention Command Center</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Student Retention Command Center</h1>
+        <p id="welcomeText">Operational early-warning and intervention workspace</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="supabaseBadge" class="supabase-badge hidden" title="Supabase connection status">
+          <span class="status-dot"></span>
+          Supabase
+        </span>
+        <span id="userBadge" class="user-badge"></span>
+        <button id="logoutBtn" class="btn btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidepanel">
+        <button class="nav-btn active" data-route="/app/overview">Overview</button>
+        <button class="nav-btn" data-route="/app/intake">Data Intake</button>
+        <button class="nav-btn" data-route="/app/students">Students</button>
+        <button class="nav-btn" data-route="/app/interventions">Interventions</button>
+        <button class="nav-btn" data-route="/app/alerts">Alerts</button>
+        <button class="nav-btn" data-route="/app/admin" data-admin-only="true">Administration</button>
+      </aside>
+
+      <section class="content">
+        <section id="page-overview" class="page">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <h3>Total Students</h3>
+              <p id="kpiTotal" class="kpi">0</p>
+            </article>
+            <article class="stat-card risk-high">
+              <h3>High Risk</h3>
+              <p id="kpiHigh" class="kpi">0</p>
+            </article>
+            <article class="stat-card risk-medium">
+              <h3>Medium Risk</h3>
+              <p id="kpiMedium" class="kpi">0</p>
+            </article>
+            <article class="stat-card risk-low">
+              <h3>Low Risk</h3>
+              <p id="kpiLow" class="kpi">0</p>
+            </article>
+          </div>
+
+          <div class="panel-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Risk Composition</h2>
+                <p>Low / Medium / High student share</p>
+              </div>
+              <div id="riskDonut" class="donut-wrap"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Risk Drivers Snapshot</h2>
+                <p>Primary factors that push students into risk</p>
+              </div>
+              <div id="driverStats" class="driver-grid"></div>
+            </article>
+          </div>
+          <div class="panel-grid two stacked-overview">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Risk by Fee Status</h2>
+                <p>How payment status correlates with current risk level</p>
+              </div>
+              <div id="feeRiskChart" class="stacked-bars"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Risk by Attendance Bands</h2>
+                <p>Distribution across critical attendance brackets</p>
+              </div>
+              <div id="attendanceBandChart" class="stacked-bars"></div>
+            </article>
+          </div>
+          <div class="panel-grid two stacked-overview">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Mentor Case Load</h2>
+                <p>Assigned intervention workload by mentor</p>
+              </div>
+              <div id="mentorLoadChart" class="simple-bars"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Priority Follow-up Queue</h2>
+                <p>Top students by probability for immediate counselling</p>
+              </div>
+              <div id="priorityQueueList" class="priority-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="page-intake" class="page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Data Intake Workflow</h2>
+              <p>Upload files and trigger unified scoring</p>
+            </div>
+            <ol class="flow-steps">
+              <li>Upload Attendance, Marks, and Fees files</li>
+              <li>System cleans and merges by student ID</li>
+              <li>Model predicts risk and updates intervention queue</li>
+            </ol>
+            <div id="intakeProgress" class="intake-progress hidden">
+              <div class="intake-step" data-step="files"><span></span>Files ready</div>
+              <div class="intake-step" data-step="process"><span></span>Clean, merge, and score</div>
+              <div class="intake-step" data-step="refresh"><span></span>Refresh dashboard</div>
+            </div>
+            <form id="uploadForm" class="upload-form">
+              <label class="file-card">
+                <span>Attendance File</span>
+                <input type="file" id="attendanceFile" accept=".csv" required>
+              </label>
+              <label class="file-card">
+                <span>Marks File</span>
+                <input type="file" id="marksFile" accept=".csv" required>
+              </label>
+              <label class="file-card">
+                <span>Fees File</span>
+                <input type="file" id="feesFile" accept=".csv" required>
+              </label>
+              <div class="inline-actions">
+                <button class="btn btn-primary" type="submit">Run Intake Pipeline</button>
+              </div>
+            </form>
+            <div id="uploadStatus" class="message hidden"></div>
+            <div id="mentorPreviewBox" class="panel hidden">
+              <div class="panel-head">
+                <h2>Mentor Test Output</h2>
+                <p>This preview does not update the master student registry.</p>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>ID</th><th>Name</th><th>Attendance</th><th>Marks</th><th>Fees</th><th>Risk</th><th>Probability</th></tr>
+                  </thead>
+                  <tbody id="mentorPreviewBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section id="page-students" class="page hidden">
+          <article class="panel">
+            <div class="panel-head split">
+              <div>
+                <h2>Student Risk Registry</h2>
+                <p>Search and inspect student risk records</p>
+              </div>
+              <input id="studentSearch" class="search" placeholder="Search by student ID...">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Name</th><th>Attendance</th><th>Marks</th><th>Fees</th><th>Risk</th><th>Probability</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="page-interventions" class="page hidden">
+          <div id="interventionsGrid" class="panel-grid two">
+            <article id="interventionListPanel" class="panel">
+              <div class="panel-head split">
+                <div>
+                  <h2>Assigned Students</h2>
+                  <p>Pick a student to view details and actions</p>
+                </div>
+                <select id="caseFilter" class="search">
+                  <option value="">All statuses</option>
+                  <option value="NEW_HIGH_RISK">NEW_HIGH_RISK</option>
+                  <option value="MENTOR_ASSIGNED">MENTOR_ASSIGNED</option>
+                  <option value="COUNSELLING_SCHEDULED">COUNSELLING_SCHEDULED</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="FOLLOW_UP_DUE">FOLLOW_UP_DUE</option>
+                  <option value="STABLE">STABLE</option>
+                  <option value="ESCALATED">ESCALATED</option>
+                </select>
+              </div>
+              <div id="caseListCards" class="case-list"></div>
+            </article>
+
+            <article id="interventionDetailPanel" class="panel hidden">
+              <div class="panel-head split">
+                <div>
+                  <h2>Case Details</h2>
+                  <p id="caseDetailTitle">Select a student from the assigned list</p>
+                </div>
+                <button id="caseBackBtn" class="btn btn-ghost" type="button">Back</button>
+              </div>
+              <div id="caseStatus" class="message hidden"></div>
+              <div id="caseDetailBox" class="hidden">
+                <div id="caseSummary" class="case-summary"></div>
+                <div id="mentorOpsBox">
+                  <h3>Case Operations</h3>
+                  <div id="assignOpsBox">
+                    <h4>Mentor Assignment</h4>
+                    <div class="ops-line">
+                      <select id="detailMentorSelect" class="search"></select>
+                      <button id="detailAssignBtn" class="btn tiny">Assign Mentor</button>
+                    </div>
+                  </div>
+                  <div id="mentorActionOpsBox">
+                    <h4>Mentor Actions</h4>
+                    <p class="muted">Only mentors can update status, add notes, and send SMS.</p>
+                    <div class="ops-line">
+                      <select id="detailStatusSelect" class="search">
+                        <option value="MENTOR_ASSIGNED">MENTOR_ASSIGNED</option>
+                        <option value="COUNSELLING_SCHEDULED">COUNSELLING_SCHEDULED</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="FOLLOW_UP_DUE">FOLLOW_UP_DUE</option>
+                        <option value="STABLE">STABLE</option>
+                        <option value="ESCALATED">ESCALATED</option>
+                      </select>
+                      <button id="detailStatusBtn" class="btn tiny">Update Status</button>
+                    </div>
+                    <div class="ops-line">
+                      <input id="detailNoteInput" class="search" placeholder="Add counselling note">
+                      <button id="detailNoteBtn" class="btn tiny">Save Note</button>
+                    </div>
+                    <div class="inline-actions">
+                      <button id="detailMentorAlertBtn" class="btn tiny">SMS Student</button>
+                      <button id="detailParentAlertBtn" class="btn tiny">SMS Parent</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel note-panel">
+                  <h3>Action History</h3>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>Time</th><th>By</th><th>Note</th></tr></thead>
+                      <tbody id="caseNotesBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="page-alerts" class="page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Notification Log</h2>
+              <p>SMS alerts dispatched to mentors and parents</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th><th>Student</th><th>Recipient</th><th>Channel</th><th>Status</th><th>Provider</th>
+                  </tr>
+                </thead>
+                <tbody id="alertsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="page-admin" class="page hidden">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Administration</h2>
+              <p>User access and role visibility</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+            <div class="inline-actions" style="margin-top:10px;">
+              <button id="clearStudentsBtn" class="btn btn-ghost">Delete All Student Data</button>
+            </div>
+            <div class="panel add-mentor">
+              <h3>Add Mentor Login</h3>
+              <form id="addMentorForm" class="stack">
+                <label>Full Name <input id="newMentorName" required></label>
+                <label>Email <input id="newMentorEmail" type="email" required></label>
+                <label>Phone <input id="newMentorPhone" required></label>
+                <label>Password <input id="newMentorPassword" type="password" required></label>
+                <button class="btn btn-primary" type="submit">Create Mentor</button>
+              </form>
+              <div id="mentorAdminStatus" class="message hidden"></div>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

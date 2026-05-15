@@ -1,0 +1,105 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1612 >>
+stream
+BT
+/F1 11 Tf
+50 790 Td
+14 TL
+(Random Forest Model Formula and Decision Logic) Tj
+T*
+() Tj
+T*
+(In this project, dropout prediction is performed using a Random Forest Classifier.) Tj
+T*
+(Random Forest does not produce one single linear equation; instead, it combines) Tj
+T*
+(predictions from multiple decision trees.) Tj
+T*
+() Tj
+T*
+(1. Node Splitting Criterion \(Gini Impurity\)) Tj
+T*
+(Each decision tree split is selected using Gini impurity:) Tj
+T*
+(Gini\(t\) = 1 - sum\(p_i^2\), i = 1 to C) Tj
+T*
+(where t is the node, C is number of classes, and p_i is class proportion in node t.) Tj
+T*
+() Tj
+T*
+(A split is chosen to maximize impurity reduction:) Tj
+T*
+(Delta Gini = Gini\(parent\) - [\(N_L/N\)Gini\(left\) + \(N_R/N\)Gini\(right\)]) Tj
+T*
+(where N is parent samples, and N_L/N_R are child samples.) Tj
+T*
+() Tj
+T*
+(2. Random Forest Ensemble Prediction) Tj
+T*
+(If B trees are trained, each tree gives dropout probability P_b\(y=1|x\).) Tj
+T*
+(Final probability:) Tj
+T*
+(P_hat\(y=1|x\) = \(1/B\) * sum\(P_b\(y=1|x\)\), b = 1 to B) Tj
+T*
+() Tj
+T*
+(Final class label:) Tj
+T*
+(y_hat = 1 if P_hat\(y=1|x\) >= 0.5, else y_hat = 0) Tj
+T*
+() Tj
+T*
+(3. Risk Level Mapping Used in This Project) Tj
+T*
+(High Risk:   P_hat\(y=1|x\) >= 0.66) Tj
+T*
+(Medium Risk: 0.33 <= P_hat\(y=1|x\) < 0.66) Tj
+T*
+(Low Risk:    P_hat\(y=1|x\) < 0.33) Tj
+T*
+() Tj
+T*
+(4. Features Used) Tj
+T*
+(- Attendance) Tj
+T*
+(- Marks) Tj
+T*
+(- Fee Status \(categorical feature encoding\)) Tj
+T*
+() Tj
+T*
+(This formulation improves robustness by aggregating multiple trees and reducing) Tj
+T*
+(overfitting compared to a single decision tree.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1975
+%%EOF

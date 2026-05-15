@@ -4,3 +4,4 @@ __pycache__/
 venv/
 .env
 backend/data/merged_uploaded_data.csv
+backend/data/dropout_workflow.db
